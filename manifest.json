@@ -1,0 +1,23 @@
+{
+	"id": "ytmusic",
+	"name": "YouTube Music",
+	"version": "0.1.0",
+	"description": "Browse and listen to YouTube Music on the TV",
+	"protocol": 2,
+	"features": ["dashboard", "screen", "playback"],
+	"permissions": ["network", "cache"],
+	"network": {
+		"domains": [
+			"music.youtube.com",
+			"www.youtube.com",
+			"*.googlevideo.com",
+			"i.ytimg.com",
+			"*.ggpht.com",
+			"*.googleusercontent.com"
+		]
+	},
+	"entryScreenId": "browse",
+	"icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><rect width=\"48\" height=\"48\" rx=\"10\" fill=\"#FF0033\"/><circle cx=\"24\" cy=\"24\" r=\"12\" fill=\"#FFFFFF\"/><path d=\"M21 18l8 6-8 6z\" fill=\"#FF0033\"/></svg>",
+	"primaryColor": "#ff0033",
+	"secondaryColor": "#0f0f0f"
+}
