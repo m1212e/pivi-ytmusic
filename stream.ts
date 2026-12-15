@@ -126,16 +126,18 @@ function containerFrom(ext: string): 'mp4' | 'webm' {
 // to real adaptive streams at that same cap otherwise -- unlike a `<=`
 // filter here, which could silently hand back a much lower muxed format
 // just because one happened to exist under the cap.
-function formatSelector(maxHeight: number | undefined): string {
-	// A track is music: a pre-muxed format at a TV height is the natural
-	// pick (no separate audio track to remux, playback starts directly), so
-	// unlike the video app's selector this prefers `best` outright and only
-	// falls back to separate streams when YouTube serves none.
-	const cap = Math.min(maxHeight ?? 720, 720);
-	return `best[height<=${cap}]/bestvideo[height<=${cap}]+bestaudio/best`;
-	// The trailing fallback keeps a cap below the smallest format from failing.
-	return `best[height=${maxHeight}]/bestvideo[height<=${maxHeight}]+bestaudio/best[height<=${maxHeight}]/bestvideo+bestaudio/best`;
+export function formatSelector(maxHeight: number | undefined): string {
+	// A track is music, so without a cap from the player a music video plays
+	// at TV height rather than YouTube's best (4K costs bandwidth for nothing
+	// here). A cap the viewer picked is honored exactly, so the player's
+	// quality picker (extractQualities) never offers a height this ignores.
+	const cap = maxHeight ?? DEFAULT_HEIGHT;
+	// The trailing fallbacks keep a cap below the smallest format from failing.
+	return `best[height=${cap}]/bestvideo[height<=${cap}]+bestaudio/best[height<=${cap}]/bestvideo+bestaudio/best`;
 }
+
+// Music videos rarely gain anything above this, and art tracks are a still image.
+const DEFAULT_HEIGHT = 1080;
 
 // What the player's picker offers. Only heights with a real video stream,
 // highest first.

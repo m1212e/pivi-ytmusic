@@ -15,26 +15,35 @@ protocol. The comments in `node_modules/@pivi/sdk/src/*.ts` are the specificatio
   `music.youtube.com` is InnerTube's music API, `www.youtube.com` is what stream.ts plays from,
   `*.googlevideo.com` serves the streams, `i.ytimg.com` / `*.ggpht.com` / `*.googleusercontent.com`
   the thumbnails.
-- `main.ts`: connects the app to pivi with `defineApp`: the Explore shelves, search, and the
-  playback session (a card's sessionId is the track's video id, which `resolveStream` maps to
-  real streams).
-- `musicClient.ts`: the shared YouTube Music session, browsed through youtubei.js's Music client
-  (InnerTube's music API), which answers the Explore shelves and search anonymously, in the
-  host's language.
+- `main.ts`: connects the app to pivi with `defineApp`: the sidebar sections (Home with its mood
+  chips, Explore, New releases, Charts, Recently played), pages opened inside the screen
+  (albums, playlists, artists, podcasts, mixes, "Show all") behind a Back button, search with
+  suggestions, live results, filters and recent searches, the dashboard, and playback.
+- `musicClient.ts`: the shared YouTube Music session (youtubei.js, client `YTMUSIC`) and the raw
+  InnerTube calls: browse, search, suggestions, the watch-next queue. Language and country come
+  from the host's locale (`de-DE` gives German pages and German charts).
+- `parse.ts`: reads the raw responses into items, shelves, pages, search results and queues. It
+  walks the JSON itself rather than using youtubei.js's parser classes (they throw on unknown
+  renderers and lose ids and artists). `fixtures/` holds recorded responses for its tests.
+- `queue.ts`: what plays next. A card's `context` names its queue (`l:` a page's tracks,
+  `s:` shuffled, `m:` a YouTube Music mix, `r:` a radio of one track); the host hands it back on
+  every `resolveNext`. A list carries on with a radio of its last track when it ends.
+- `history.ts`: recently played tracks and recent searches, in the cache volume.
+- `texts.ts`: the app's own words in English and German.
 - `stream.ts`: resolves a video id to a playable stream via yt-dlp, the same engine pivi's
-  YouTube app plays with (copied from it and adapted: a track is music, so a pre-muxed format at
-  a TV height is preferred and no subtitle tracks ride along). The binary is part of the app's
-  image, see `Containerfile`.
+  YouTube app plays with (copied from it and adapted: no subtitle tracks, music videos capped at
+  1080p unless the viewer picks a height). The binary is part of the app's image, see
+  `Containerfile`.
 
 ## What is implemented
 
-The Explore page's playable tracks, search (over whatever the music API returns: songs,
-videos, playlists — only items with a plain video id can be played), and playback through
-yt-dlp, anonymously. No sign-in: YouTube Music's account features (likes, library, history)
-have no anonymous equivalent.
+Everything YouTube Music shows without an account: home (mood chips), explore, new releases,
+charts, podcasts, albums, playlists, artists, mixes, search, and playback that continues through
+the album or playlist and then as a radio, as YouTube Music's autoplay does.
 
-Not implemented: albums and playlists as their own pages (they browse in the music app),
-queue building beyond what the player itself queues from a card, lyrics.
+Not implemented: sign-in and the account features (likes, library, history on YouTube's side),
+lyrics. Search and the watch-next queue are blocked by YouTube for some datacenter IPs (403
+"automated queries"); browse pages still work there, so test those against `fixtures/`.
 
 ## Commands
 

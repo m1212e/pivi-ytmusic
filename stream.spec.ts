@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveFromInfo, type YtDlpInfo } from './stream';
+import { resolveFromInfo, type YtDlpInfo, formatSelector } from './stream';
 
 const live: YtDlpInfo = {
 	title: 'Live now',
@@ -128,5 +128,18 @@ describe('resolveFromInfo with a codec preference', () => {
 
 	it("keeps yt-dlp's pick without a preference", () => {
 		expect(resolveFromInfo('x', video).vcodec).toBe('vp09.00.40.08');
+	});
+});
+
+describe('formatSelector', () => {
+	it('honors the height the viewer picked exactly', () => {
+		expect(formatSelector(1440)).toMatch(
+			/^best\[height=1440\]\/bestvideo\[height<=1440\]\+bestaudio/
+		);
+		expect(formatSelector(360)).toContain('bestvideo[height<=360]+bestaudio');
+	});
+
+	it('caps a music video at 1080p without a choice', () => {
+		expect(formatSelector(undefined)).toContain('bestvideo[height<=1080]+bestaudio');
 	});
 });

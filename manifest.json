@@ -1,8 +1,8 @@
 {
 	"id": "ytmusic",
 	"name": "YouTube Music",
-	"version": "0.1.0",
-	"description": "Browse and listen to YouTube Music on the TV",
+	"version": "0.2.0",
+	"description": "YouTube Music on the TV: charts, new releases, moods, albums, artists, playlists, podcasts and search, with radio autoplay",
 	"protocol": 2,
 	"features": ["dashboard", "screen", "playback"],
 	"permissions": ["network", "cache"],
